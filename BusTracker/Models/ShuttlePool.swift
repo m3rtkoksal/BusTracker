@@ -1,11 +1,19 @@
 import Foundation
 
+struct PoolModeHintParts: Equatable {
+    let leading: String
+    let highlighted: String
+    let trailing: String
+}
+
 enum ShuttlePoolMode: String, Equatable, CaseIterable {
+    case weekly
     case monthly
     case annual
 
     var targetAmount: Int {
         switch self {
+        case .weekly: ShuttlePoolConfig.weeklyTarget
         case .monthly: ShuttlePoolConfig.monthlyTarget
         case .annual: ShuttlePoolConfig.annualTarget
         }
@@ -13,22 +21,37 @@ enum ShuttlePoolMode: String, Equatable, CaseIterable {
 
     var extensionDays: Int {
         switch self {
+        case .weekly: 7
         case .monthly: 30
         case .annual: 365
+        }
+    }
+
+    @MainActor
+    var displayTitle: String {
+        switch self {
+        case .weekly: L10n.poolModeWeekly
+        case .monthly: L10n.poolModeMonthly
+        case .annual: L10n.poolModeAnnual
+        }
+    }
+
+    @MainActor
+    func hintParts(memberCount: Int) -> PoolModeHintParts {
+        switch self {
+        case .weekly: L10n.poolWeeklyHintParts(memberCount: memberCount)
+        case .monthly: L10n.poolMonthlyHintParts(memberCount: memberCount)
+        case .annual: L10n.poolAnnualHintParts(memberCount: memberCount)
         }
     }
 }
 
 enum ShuttlePoolConfig {
+    static let weeklyTarget = 50
     static let monthlyTarget = 99
-    static let annualTarget = 1000
-    static let gracePeriodDays = 7
-    static let expiringSoonDays = 7
+    static let annualTarget = 999
+    static let expiringSoonDays = 2
     static let contributionTiers = [50, 100, 250, 500, 1000]
-
-    /// Pilot süresince süre bitişi / grace sonrası servis kapatma ve uyarı banner'ları kapalı.
-    /// Pilot bitince `false` yap.
-    static let pilotModeEnforcementDisabled = true
 }
 
 enum ShuttlePoolProduct: Int, CaseIterable, Identifiable {
@@ -61,6 +84,16 @@ struct PoolContributionResult: Equatable {
     let activated: Bool
 }
 
+struct PoolContributionHistoryItem: Identifiable, Equatable {
+    let id: String
+    let memberName: String
+    let amount: Int
+
+    var amountText: String {
+        ShuttlePoolDisplay.formatCurrency(amount)
+    }
+}
+
 struct ShuttlePoolState: Equatable {
     var subscription: DriverSubscriptionInfo
     var poolMode: ShuttlePoolMode
@@ -84,6 +117,14 @@ struct ShuttlePoolState: Equatable {
 
     var isServiceOperational: Bool {
         subscription.isServiceOperational
+    }
+
+    var hasFullFeatures: Bool {
+        subscription.hasFullFeatures
+    }
+
+    var capabilities: ShuttleCapabilities {
+        ShuttleCapabilities.from(subscription: subscription)
     }
 }
 

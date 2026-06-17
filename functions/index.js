@@ -5,7 +5,9 @@ const {
   handleSubscribeCallback,
   handleSubscribeWebhook,
 } = require("./subscription");
-const { recordPoolIAP } = require("./pool");
+const { recordPoolIAP, purchasePoolMembership, listPoolContributions } = require("./pool");
+const { createDriverGroup, getGroupCapabilities } = require("./driverGroup");
+const { hasFullFeatures } = require("./capabilities");
 const { initializeApp } = require("firebase-admin/app");
 const { FieldValue, getFirestore } = require("firebase-admin/firestore");
 const { getMessaging } = require("firebase-admin/messaging");
@@ -76,13 +78,30 @@ function shouldNotifyPassengerOnTripStart(memberData, attendanceStatus) {
   return effective !== "notComing";
 }
 
-function passengerMembers(membersSnapshot, attendanceResponses) {
+/**
+ * Filter passengers for trip start notification.
+ * @param {object} membersSnapshot - Firestore snapshot
+ * @param {object} attendanceResponses - Attendance data
+ * @param {boolean} fullFeatures - Whether group has full features
+ */
+function passengerMembers(membersSnapshot, attendanceResponses, fullFeatures = true) {
   const passengers = [];
   for (const doc of membersSnapshot.docs) {
     const member = doc.data();
     if (member.role !== "passenger" || !member.fcmToken) {
       continue;
     }
+    
+    // In minimal mode, skip attendance filtering - notify everyone with token
+    if (!fullFeatures) {
+      passengers.push({
+        memberID: doc.id,
+        token: member.fcmToken,
+      });
+      continue;
+    }
+    
+    // Full mode: apply attendance/holiday filtering
     const rawStatus = attendanceResponses[doc.id]?.status;
     if (!shouldNotifyPassengerOnTripStart(member, rawStatus)) {
       console.log("[notifyTripStarted] skip", doc.id, {
@@ -126,6 +145,11 @@ exports.notifyTripStarted = onDocumentCreated(
     const driverName = data.driverName || "Şoför";
     const db = getFirestore();
 
+    // Fetch group data for capabilities check
+    const groupDoc = await db.collection("groups").doc(groupId).get();
+    const groupData = groupDoc.data() || {};
+    const fullFeatures = hasFullFeatures(groupData);
+
     const tripDateKey = data.date || istanbulDateKey();
     const [membersSnapshot, attendanceSnapshot] = await Promise.all([
       db.collection("groups").doc(groupId).collection("members").get(),
@@ -142,7 +166,9 @@ exports.notifyTripStarted = onDocumentCreated(
     );
 
     const attendanceResponses = attendanceSnapshot.data()?.responses || {};
-    const passengers = passengerMembers(membersSnapshot, attendanceResponses);
+    const passengers = passengerMembers(membersSnapshot, attendanceResponses, fullFeatures);
+    
+    console.log("[notifyTripStarted] fullFeatures:", fullFeatures);
 
     console.log(
       "[notifyTripStarted] recipients:",
@@ -213,6 +239,13 @@ exports.notifyDriverDelay = onDocumentCreated(
     }
 
     const db = getFirestore();
+    
+    // Delay notifications only in full mode
+    const groupDoc = await db.collection("groups").doc(groupId).get();
+    if (!hasFullFeatures(groupDoc.data())) {
+      console.log("[notifyDriverDelay] skipped - minimal mode", groupId);
+      return;
+    }
     const noticeRef = db
       .collection("groups")
       .doc(groupId)
@@ -355,6 +388,12 @@ exports.notifyDriverApproachingPickup = onDocumentWritten(
 
     const groupId = event.params.groupId;
     const db = getFirestore();
+    
+    // Approach notifications only in full mode
+    const groupDoc = await db.collection("groups").doc(groupId).get();
+    if (!hasFullFeatures(groupDoc.data())) {
+      return;
+    }
 
     const [membersSnapshot, attendanceSnapshot] = await Promise.all([
       db.collection("groups").doc(groupId).collection("members").get(),
@@ -427,7 +466,15 @@ exports.evaluatePassengerBoarded = onDocumentWritten(
   "groups/{groupId}/tripActivity/{activityDocId}",
   async (event) => {
     const groupId = event.params.groupId;
-    await evaluateGroupBoarding(getFirestore(), groupId);
+    const db = getFirestore();
+    
+    // Boarding detection only in full mode
+    const groupDoc = await db.collection("groups").doc(groupId).get();
+    if (!hasFullFeatures(groupDoc.data())) {
+      return;
+    }
+    
+    await evaluateGroupBoarding(db, groupId);
   }
 );
 
@@ -436,7 +483,15 @@ exports.evaluatePassengerBoardedOnTelemetry = onDocumentWritten(
   async (event) => {
     if (event.params.telemetryId !== "driver") return;
     const groupId = event.params.groupId;
-    await evaluateGroupBoarding(getFirestore(), groupId);
+    const db = getFirestore();
+    
+    // Boarding detection only in full mode
+    const groupDoc = await db.collection("groups").doc(groupId).get();
+    if (!hasFullFeatures(groupDoc.data())) {
+      return;
+    }
+    
+    await evaluateGroupBoarding(db, groupId);
   }
 );
 
@@ -479,6 +534,26 @@ exports.subscribeWebhook = onRequest(
 exports.recordPoolIAP = onCall(
   { region: "europe-west1" },
   async (request) => recordPoolIAP(request)
+);
+
+exports.purchasePoolMembership = onCall(
+  { region: "europe-west1" },
+  async (request) => purchasePoolMembership(request)
+);
+
+exports.listPoolContributions = onCall(
+  { region: "europe-west1" },
+  async (request) => listPoolContributions(request)
+);
+
+exports.createDriverGroup = onCall(
+  { region: "europe-west1" },
+  async (request) => createDriverGroup(request)
+);
+
+exports.getGroupCapabilities = onCall(
+  { region: "europe-west1" },
+  async (request) => getGroupCapabilities(request)
 );
 
 exports.reconcileMorningCanonicalRoute = onDocumentCreated(

@@ -36,10 +36,4 @@
   });
 
   setLang(preferredLang());
-
-  const appStore = document.getElementById("app-store-link");
-  if (appStore && (!appStore.href || appStore.getAttribute("href") === "")) {
-    appStore.classList.add("disabled");
-    appStore.setAttribute("aria-disabled", "true");
-  }
 })();

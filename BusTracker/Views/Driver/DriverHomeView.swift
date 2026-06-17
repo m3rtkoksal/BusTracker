@@ -16,6 +16,7 @@ struct DriverHomeView: BaseView {
     @State private var alwaysLocationGuidePhase: DriverAlwaysLocationGuidePhase = .guide
     @State private var motionGuidePhase: DriverMotionGuidePhase = .guide
     @State private var showsOnlyNotComingPassengers = false
+    @State private var showSubscriptionGate = false
 
     private var profile: UserProfile? { session.profile }
 
@@ -56,6 +57,17 @@ struct DriverHomeView: BaseView {
         VStack(spacing: 0) {
             if tabBar.selectedTab != .map && !shouldHideSettingsChrome {
                 driverTopBar
+            }
+
+            if subscriptionViewModel.poolState.capabilities.isExpiringSoon,
+               let days = subscriptionViewModel.poolState.capabilities.daysRemaining,
+               tabBar.selectedTab != .map {
+                SubscriptionExpiringBanner(daysRemaining: days) {
+                    settingsPath.append("subscription")
+                    tabBar.select(.settings)
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
             }
 
             Group {
@@ -195,6 +207,27 @@ struct DriverHomeView: BaseView {
             viewModel.onDriverPermissionsUpdated(locationTracker: locationTracker)
         }
 #endif
+        .overlay {
+            if showSubscriptionGate {
+                ZStack(alignment: .bottom) {
+                    Color.black.opacity(0.55)
+                        .ignoresSafeArea()
+                        .onTapGesture { showSubscriptionGate = false }
+
+                    SubscriptionGateSheet(
+                        onDismiss: { showSubscriptionGate = false },
+                        onGoToSubscription: {
+                            showSubscriptionGate = false
+                            settingsPath.append("subscription")
+                            tabBar.select(.settings)
+                        }
+                    )
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+                .ignoresSafeArea(edges: .bottom)
+                .animation(.easeInOut(duration: 0.25), value: showSubscriptionGate)
+            }
+        }
     }
 
     // MARK: - Top Bar
@@ -602,24 +635,36 @@ struct DriverHomeView: BaseView {
 
     private var driverDelayNoticeSection: some View {
         let sentMinutes = store.currentServiceDelayNoticeMinutes
-        let chipsDisabled = sentMinutes != nil || viewModel.isSendingDelayNotice
+        let isLocked = !subscriptionViewModel.poolState.capabilities.canSendDelayNotice
+        let chipsDisabled = sentMinutes != nil || viewModel.isSendingDelayNotice || isLocked
 
         return VStack(spacing: 10) {
-            Text(L10n.driverDelaySectionTitle)
-                .font(.system(size: 10, weight: .bold, design: .rounded))
-                .tracking(2)
-                .foregroundStyle(NeonTheme.secondary)
-                .frame(maxWidth: .infinity)
+            HStack(spacing: 6) {
+                Text(L10n.driverDelaySectionTitle)
+                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .tracking(2)
+                    .foregroundStyle(isLocked ? NeonTheme.outline : NeonTheme.secondary)
+                if isLocked {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(NeonTheme.outline)
+                }
+            }
+            .frame(maxWidth: .infinity)
 
             HStack(spacing: 8) {
                 ForEach(ShuttleStore.driverDelayMinuteOptions, id: \.self) { minutes in
                     Button {
-                        Task {
-                            await viewModel.sendDelayNotice(
-                                minutes: minutes,
-                                store: store,
-                                session: session
-                            )
+                        if isLocked {
+                            showSubscriptionGate = true
+                        } else {
+                            Task {
+                                await viewModel.sendDelayNotice(
+                                    minutes: minutes,
+                                    store: store,
+                                    session: session
+                                )
+                            }
                         }
                     } label: {
                         Text(L10n.driverDelayChip(minutes))
@@ -637,18 +682,20 @@ struct DriverHomeView: BaseView {
                             }
                     }
                     .buttonStyle(.plain)
-                    .disabled(chipsDisabled)
                 }
             }
+            .opacity(isLocked ? 0.5 : 1.0)
 
             Text(
-                viewModel.isSendingDelayNotice
-                    ? L10n.driverDelaySending
-                    : sentMinutes.map { L10n.driverDelaySent($0) } ?? L10n.driverDelaySectionHint
+                isLocked
+                    ? L10n.featureRequiresSubscription
+                    : viewModel.isSendingDelayNotice
+                        ? L10n.driverDelaySending
+                        : sentMinutes.map { L10n.driverDelaySent($0) } ?? L10n.driverDelaySectionHint
             )
             .font(.system(size: 10, weight: .medium, design: .rounded))
             .tracking(1)
-            .foregroundStyle(sentMinutes != nil ? NeonTheme.secondary : NeonTheme.outline)
+            .foregroundStyle(isLocked ? NeonTheme.outline : (sentMinutes != nil ? NeonTheme.secondary : NeonTheme.outline))
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
         }

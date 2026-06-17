@@ -9,10 +9,13 @@ struct PassengerServiceTab: View {
     let holidayModeCardSubtitle: String
     let holidayModeCardDetail: String
     let savedMorningPickup: MorningPickup?
+    let capabilities: ShuttleCapabilities
     @Binding var showComingBlockedWithoutPickupHint: Bool
     @Binding var showHolidayModePicker: Bool
     @Binding var pickupWeather: PassengerWeatherCardModel?
     @Binding var pickupWeatherLoading: Bool
+    @Binding var showSubscriptionGate: Bool
+    let onGoToSubscription: () -> Void
     
     let onRequestComingAttendance: (UpcomingService) -> Void
     let onRequestNotComingAttendance: (UpcomingService) -> Void
@@ -20,6 +23,9 @@ struct PassengerServiceTab: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
+                if capabilities.isExpiringSoon, let days = capabilities.daysRemaining {
+                    SubscriptionExpiringBanner(daysRemaining: days, onTap: onGoToSubscription)
+                }
                 if let delayMinutes = serviceDelayMinutes {
                     serviceDelayNoticeSection(minutes: delayMinutes)
                 }
@@ -174,8 +180,12 @@ struct PassengerServiceTab: View {
         isSelected: Bool,
         service: UpcomingService
     ) -> some View {
-        Button {
-            if status == .coming {
+        let isLocked = !capabilities.canSetAttendance
+        
+        return Button {
+            if isLocked {
+                showSubscriptionGate = true
+            } else if status == .coming {
                 onRequestComingAttendance(service)
             } else {
                 onRequestNotComingAttendance(service)
@@ -185,9 +195,17 @@ struct PassengerServiceTab: View {
                 if viewModel.isUpdatingAttendance && !isSelected {
                     ProgressView().tint(accent)
                 } else {
-                    Image(systemName: icon)
-                        .font(.system(size: 22))
-                        .shadow(color: isSelected ? accent.opacity(0.65) : .clear, radius: 6)
+                    ZStack {
+                        Image(systemName: icon)
+                            .font(.system(size: 22))
+                            .shadow(color: isSelected ? accent.opacity(0.65) : .clear, radius: 6)
+                        if isLocked {
+                            Image(systemName: "lock.fill")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(NeonTheme.onSurfaceVariant)
+                                .offset(x: 12, y: -10)
+                        }
+                    }
                 }
                 Text(title.uppercased())
                     .font(.system(size: 10, weight: .bold, design: .rounded))
@@ -203,6 +221,7 @@ struct PassengerServiceTab: View {
                 Rectangle()
                     .strokeBorder(isSelected ? accent.opacity(0.55) : NeonTheme.outline.opacity(0.25), lineWidth: isSelected ? 2 : 1)
             }
+            .opacity(isLocked ? 0.5 : 1.0)
         }
         .buttonStyle(.plain)
     }
@@ -210,11 +229,20 @@ struct PassengerServiceTab: View {
     // MARK: - Holiday Mode Section
     
     private var holidayModeSection: some View {
-        HolidayModeServiceCard(
+        let isLocked = !capabilities.canSetHolidayMode
+        
+        return HolidayModeServiceCard(
             isActive: isHolidayModeActive,
             subtitle: holidayModeCardSubtitle,
             detailLine: holidayModeCardDetail,
-            showPicker: $showHolidayModePicker
+            isLocked: isLocked,
+            onTap: {
+                if isLocked {
+                    showSubscriptionGate = true
+                } else {
+                    showHolidayModePicker = true
+                }
+            }
         )
     }
     

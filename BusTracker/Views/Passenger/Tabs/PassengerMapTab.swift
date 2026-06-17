@@ -7,8 +7,10 @@ struct PassengerMapTab: View {
     let savedMorningPickup: MorningPickup?
     let hasSavedMorningPickup: Bool
     let currentServiceEffectiveAttendance: AttendanceStatus
+    let capabilities: ShuttleCapabilities
     let onSelectServiceTab: () -> Void
     let onSavePickup: () -> Void
+    @Binding var showSubscriptionGate: Bool
     
     @Binding var mapPosition: MapCameraPosition
     var onCameraRegionChange: ((MKCoordinateRegion) -> Void)?
@@ -224,20 +226,30 @@ struct PassengerMapTab: View {
     }
     
     private var savePickupButton: some View {
-        Button {
-            onSavePickup()
+        let isLocked = !capabilities.canSavePickupLocation
+        
+        return Button {
+            if isLocked {
+                showSubscriptionGate = true
+            } else {
+                onSavePickup()
+            }
         } label: {
             Group {
                 if viewModel.isSavingPickup {
                     ProgressView().tint(NeonTheme.mapSaveAction)
                 } else {
                     HStack(spacing: 8) {
+                        if isLocked {
+                            Image(systemName: "lock.fill")
+                                .font(.system(size: 11, weight: .bold))
+                        }
                         Image(systemName: "mappin.and.ellipse")
                         Text(L10n.savePickupPoint)
                             .tracking(1)
                     }
-                    .foregroundStyle(NeonTheme.mapSaveAction)
-                    .shadow(color: NeonTheme.mapSaveAction.opacity(0.55), radius: 8)
+                    .foregroundStyle(isLocked ? NeonTheme.onSurfaceVariant : NeonTheme.mapSaveAction)
+                    .shadow(color: isLocked ? .clear : NeonTheme.mapSaveAction.opacity(0.55), radius: 8)
                 }
             }
             .font(.system(size: 12, weight: .heavy, design: .rounded))
@@ -247,10 +259,10 @@ struct PassengerMapTab: View {
         .background(NeonTheme.surfaceContainerHigh.opacity(0.9))
         .overlay {
             Rectangle()
-                .strokeBorder(NeonTheme.mapSaveAction.opacity(0.5), lineWidth: 1)
+                .strokeBorder((isLocked ? NeonTheme.outline : NeonTheme.mapSaveAction).opacity(0.5), lineWidth: 1)
         }
         .disabled(viewModel.isSavingPickup || viewModel.draftPickupCoordinate == nil)
-        .opacity(viewModel.draftPickupCoordinate == nil ? 0.45 : 1)
+        .opacity(isLocked ? 0.5 : (viewModel.draftPickupCoordinate == nil ? 0.45 : 1))
         .buttonStyle(.plain)
     }
     

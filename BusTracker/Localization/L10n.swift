@@ -164,7 +164,7 @@ enum L10n {
 
     // MARK: - Subscription
 
-    static var subscription: String { L.t("Servis üyeliği", "Service membership") }
+    static var subscription: String { L.t("Servis Üyeliği", "Service Membership") }
     static var subscriptionSectionTitle: String { L.t("Servis durumu", "Service status") }
     static var subscriptionStartDate: String { L.t("Aktif başlangıç", "Active from") }
     static var subscriptionEndDate: String { L.t("Aktif bitiş", "Active until") }
@@ -187,22 +187,63 @@ enum L10n {
             "Membership ended; you are in the grace period. Renew the pool."
         )
     }
-    static var poolPaymentTitle: String { L.t("Havuza katkı", "Pool contribution") }
+    static var poolPaymentTitle: String { L.t("Üyelik bedeli", "Membership fee") }
+    static var poolModeWeekly: String { L.t("Haftalık", "Weekly") }
     static var poolModeMonthly: String { L.t("Aylık", "Monthly") }
     static var poolModeAnnual: String { L.t("Yıllık", "Annual") }
-    static var poolRequiredBalance: String { L.t("Ödenmesi gereken", "Required") }
+    static var poolBalanceSectionTitle: String { L.t("Havuz bakiyesi", "Pool balance") }
+    static var poolBalance: String { L.t("Havuz bakiyesi", "Pool balance") }
+    static var poolTargetAmount: String { L.t("Hedef tutar", "Target amount") }
     static var poolPaidBalance: String { L.t("Ödenen", "Paid") }
     static var poolRemainingBalance: String { L.t("Eksik bakiye", "Remaining") }
-    static var poolSelectAmount: String { L.t("Katkı tutarı seç", "Select amount") }
+    static var poolSelectAmount: String { L.t("Havuza bakiye yükle", "Add pool balance") }
     static var poolPayButton: String { L.t("App Store ile öde", "Pay with App Store") }
     static var poolCompleteMessage: String {
         L.t("Bu dönem için havuz tamamlandı.", "Pool complete for this period.")
     }
-    static var poolMonthlyHint: String {
-        L.t("15 kişinin toplaması gereken aylık hedef.", "Monthly target for the group to collect.")
+    static func poolPurchaseMembershipConfirm(modeTitle: String) -> String {
+        L.t(
+            "Bu \(modeTitle.lowercased()) paketi almak ister misiniz?",
+            "Would you like to purchase the \(modeTitle.lowercased()) package?"
+        )
     }
-    static var poolAnnualHint: String {
-        L.t("1 yıl aktif kalmak için toplam hedef.", "Total target for one year of service.")
+    static var poolInsufficientBalance: String {
+        L.t("Havuz bakiyeniz yetersiz.", "Your pool balance is insufficient.")
+    }
+    static var poolMembershipPurchaseSuccess: String {
+        L.t("Üyelik havuz bakiyesinden alındı.", "Membership purchased from pool balance.")
+    }
+    static var poolContributionHistoryTitle: String {
+        L.t("Ödeme geçmişi", "Payment history")
+    }
+    static var poolContributionHistoryEmpty: String {
+        L.t("Henüz havuza ödeme yapılmadı.", "No pool payments yet.")
+    }
+    static var poolShowMoreContributions: String {
+        L.t("Daha fazla göster", "Show more")
+    }
+    static var yes: String { L.t("Evet", "Yes") }
+    static var no: String { L.t("Hayır", "No") }
+    static func poolWeeklyHintParts(memberCount: Int) -> PoolModeHintParts {
+        PoolModeHintParts(
+            leading: L.t("", "Weekly fee for "),
+            highlighted: L.t("\(memberCount) kişi", "\(memberCount) members"),
+            trailing: L.t("nin toplaması gereken haftalık bedel.", " to collect.")
+        )
+    }
+    static func poolMonthlyHintParts(memberCount: Int) -> PoolModeHintParts {
+        PoolModeHintParts(
+            leading: L.t("", "Monthly fee for "),
+            highlighted: L.t("\(memberCount) kişi", "\(memberCount) members"),
+            trailing: L.t("nin toplaması gereken aylık bedel.", " to collect.")
+        )
+    }
+    static func poolAnnualHintParts(memberCount: Int) -> PoolModeHintParts {
+        PoolModeHintParts(
+            leading: L.t("", "Annual fee for "),
+            highlighted: L.t("\(memberCount) kişi", "\(memberCount) members"),
+            trailing: L.t("nin toplaması gereken yıllık bedel.", " to collect.")
+        )
     }
     static func poolCurrency(_ amount: Int) -> String {
         L.t("\(amount) TL", "\(amount) TRY")
@@ -220,7 +261,7 @@ enum L10n {
         L.t("Ödeme kaydedilemedi.", "Payment could not be recorded.")
     }
     static var poolPurchaseSuccess: String {
-        L.t("Katkınız havuza eklendi.", "Your contribution was added to the pool.")
+        L.t("Ödemeniz kaydedildi.", "Your payment was recorded.")
     }
     static var poolMissingGroup: String {
         L.t("Servis grubu bulunamadı.", "Shuttle group not found.")
@@ -267,6 +308,27 @@ enum L10n {
         }
     }
     static var close: String { L.t("Kapat", "Close") }
+
+    // MARK: - Subscription Gating
+    static var featureRequiresSubscription: String {
+        L.t("Bu özellik aktif üyelik gerektirir.", "This feature requires an active subscription.")
+    }
+    static var subscriptionExpiringSoonBanner: String {
+        L.t("Üyelik süresi doluyor — havuzdan yenileyin", "Subscription expiring — renew from pool")
+    }
+    static var subscriptionExpiredTitle: String {
+        L.t("Üyelik Süresi Doldu", "Subscription Expired")
+    }
+    static var subscriptionExpiredMessage: String {
+        L.t(
+            "Bu özelliği kullanmak için üyeliğinizi yenilemeniz gerekiyor.",
+            "You need to renew your subscription to use this feature."
+        )
+    }
+    static var goToSubscription: String {
+        L.t("Üyelik Sayfası", "Subscription Page")
+    }
+
     static var holidayModeTitle: String { L.t("Tatil Modu", "Holiday Mode") }
     static var holidayModeOff: String { L.t("Kapalı", "Off") }
     static var holidayModeBadgeActive: String { L.t("AKTİF", "ON") }

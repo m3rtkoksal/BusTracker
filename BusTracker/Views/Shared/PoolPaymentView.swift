@@ -3,22 +3,21 @@ import SwiftUI
 struct PoolPaymentView: View {
     let groupID: String
     @Bindable var viewModel: DriverSubscriptionViewModel
+    let onShowAllContributions: () -> Void
+    @Environment(ShuttleStore.self) private var store
     @State private var contributionStore = PoolContributionStore()
+
+    private var serviceMemberCount: Int {
+        store.serviceMemberCount
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             poolModeSection
-            balanceSection
-            if viewModel.poolState.isPoolComplete {
-                Text(L10n.poolCompleteMessage)
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                    .foregroundStyle(NeonTheme.secondary)
-                    .padding(.horizontal, 24)
-            } else {
-                tierSection
-                payButton
-                    .padding(.horizontal, 24)
-            }
+            contributionHistorySection
+            tierSection
+            payButton
+                .padding(.horizontal, 24)
             if let error = contributionStore.lastError {
                 Text(error)
                     .font(.system(size: 12, weight: .medium, design: .rounded))
@@ -40,27 +39,41 @@ struct PoolPaymentView: View {
     private var poolModeSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             sectionHeader(L10n.poolPaymentTitle)
+
             HStack(spacing: 8) {
-                modeButton(.monthly)
-                modeButton(.annual)
+                ForEach(ShuttlePoolMode.allCases, id: \.self) { mode in
+                    modeButton(mode)
+                }
             }
             .padding(.horizontal, 24)
         }
     }
 
-    private var balanceSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            sectionHeader(L10n.poolRequiredBalance)
-            VStack(spacing: 10) {
-                balanceRow(title: L10n.poolRequiredBalance, value: viewModel.poolState.poolTarget)
-                balanceRow(title: L10n.poolPaidBalance, value: viewModel.poolState.poolCollected)
-                balanceRow(
-                    title: L10n.poolRemainingBalance,
-                    value: viewModel.poolState.remainingBalance,
-                    emphasized: true
-                )
+    private var contributionHistorySection: some View {
+        let previewItems = Array(viewModel.contributionHistory.prefix(3))
+        let hasMore = viewModel.contributionHistory.count > 3
+
+        return VStack(alignment: .leading, spacing: 12) {
+            sectionHeader(L10n.poolContributionHistoryTitle)
+            VStack(spacing: 0) {
+                if previewItems.isEmpty {
+                    Text(L10n.poolContributionHistoryEmpty)
+                        .font(.system(size: 13, weight: .medium, design: .rounded))
+                        .foregroundStyle(NeonTheme.onSurfaceVariant)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(16)
+                } else {
+                    ForEach(Array(previewItems.enumerated()), id: \.element.id) { index, item in
+                        contributionHistoryRow(item)
+                        if index < previewItems.count - 1 {
+                            Rectangle()
+                                .fill(NeonTheme.outline.opacity(0.2))
+                                .frame(height: 1)
+                                .padding(.horizontal, 16)
+                        }
+                    }
+                }
             }
-            .padding(16)
             .background(NeonTheme.surfaceContainerHigh)
             .clipShape(Rectangle())
             .overlay(
@@ -68,7 +81,35 @@ struct PoolPaymentView: View {
                     .stroke(NeonTheme.primary.opacity(0.35), lineWidth: 1)
             )
             .padding(.horizontal, 24)
+
+            if hasMore {
+                Button(action: onShowAllContributions) {
+                    Text(L10n.poolShowMoreContributions.uppercased())
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .tracking(1.5)
+                        .foregroundStyle(NeonTheme.background)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(NeonTheme.secondary)
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 24)
+            }
         }
+    }
+
+    private func contributionHistoryRow(_ item: PoolContributionHistoryItem) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            Text(item.memberName)
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .foregroundStyle(NeonTheme.onSurface)
+            Spacer(minLength: 8)
+            Text(item.amountText)
+                .font(.system(size: 15, weight: .heavy, design: .rounded))
+                .foregroundStyle(NeonTheme.primary)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
     }
 
     private var tierSection: some View {
@@ -100,21 +141,19 @@ struct PoolPaymentView: View {
     }
 
     private func modeButton(_ mode: ShuttlePoolMode) -> some View {
-        let isSelected = viewModel.poolState.poolMode == mode
+        let isSelected = viewModel.selectedMembershipMode == mode
         return Button {
-            Task { await viewModel.setPoolMode(mode, groupID: groupID) }
+            viewModel.presentMembershipPurchase(mode)
         } label: {
             VStack(alignment: .leading, spacing: 4) {
-                Text(mode == .monthly ? L10n.poolModeMonthly : L10n.poolModeAnnual)
+                Text(mode.displayTitle)
                     .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .foregroundStyle(isSelected ? NeonTheme.primary : NeonTheme.onSurfaceVariant)
                 Text(ShuttlePoolDisplay.formatCurrency(mode.targetAmount))
                     .font(.system(size: 16, weight: .heavy, design: .rounded))
-                Text(mode == .monthly ? L10n.poolMonthlyHint : L10n.poolAnnualHint)
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
-                    .foregroundStyle(NeonTheme.onSurfaceVariant)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(isSelected ? NeonTheme.primary : NeonTheme.onSurface)
+                modeHintLabel(mode: mode, memberCount: serviceMemberCount)
             }
-            .foregroundStyle(isSelected ? NeonTheme.primary : NeonTheme.onSurfaceVariant)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
             .background(isSelected ? NeonTheme.primary.opacity(0.12) : NeonTheme.surfaceContainer)
@@ -129,17 +168,12 @@ struct PoolPaymentView: View {
         .buttonStyle(.plain)
     }
 
-    private func balanceRow(title: String, value: Int, emphasized: Bool = false) -> some View {
-        HStack {
-            Text(title.uppercased())
-                .font(.system(size: 10, weight: .bold, design: .rounded))
-                .tracking(1.2)
-                .foregroundStyle(emphasized ? NeonTheme.primary : NeonTheme.onSurfaceVariant)
-            Spacer()
-            Text(ShuttlePoolDisplay.formatCurrency(value))
-                .font(.system(size: emphasized ? 20 : 16, weight: .heavy, design: .rounded))
-                .foregroundStyle(emphasized ? NeonTheme.primary : NeonTheme.onSurface)
-        }
+    private func modeHintLabel(mode: ShuttlePoolMode, memberCount: Int) -> some View {
+        let parts = mode.hintParts(memberCount: memberCount)
+        return (Text(parts.leading) + Text(parts.highlighted).foregroundStyle(NeonTheme.secondary) + Text(parts.trailing))
+            .font(.system(size: 10, weight: .medium, design: .rounded))
+            .foregroundStyle(NeonTheme.onSurfaceVariant)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func tierButton(_ tier: ShuttlePoolProduct) -> some View {
@@ -198,6 +232,38 @@ struct PoolPaymentView: View {
             contributionStore.reportError(error.localizedDescription ?? L10n.poolPurchaseBackendFailed)
         } catch {
             contributionStore.reportError(error.localizedDescription)
+        }
+    }
+}
+
+struct PoolBalanceSection: View {
+    let poolCollected: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Rectangle()
+                    .fill(NeonTheme.primary)
+                    .frame(width: 3, height: 14)
+                Text(L10n.poolBalanceSectionTitle.uppercased())
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .tracking(1.5)
+                    .foregroundStyle(NeonTheme.onSurfaceVariant)
+            }
+            .padding(.horizontal, 24)
+
+            Text(ShuttlePoolDisplay.formatCurrency(poolCollected))
+                .font(.system(size: 20, weight: .heavy, design: .rounded))
+                .foregroundStyle(NeonTheme.primary)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(16)
+                .background(NeonTheme.surfaceContainerHigh)
+                .clipShape(Rectangle())
+                .overlay(
+                    Rectangle()
+                        .stroke(NeonTheme.primary.opacity(0.35), lineWidth: 1)
+                )
+                .padding(.horizontal, 24)
         }
     }
 }

@@ -176,6 +176,11 @@ img {
   position: relative;
 }
 
+.hero-grid--single {
+  grid-template-columns: 1fr;
+  max-width: 720px;
+}
+
 .hero h1 {
   font-size: clamp(2.2rem, 5vw, 3.4rem);
   line-height: 1.1;
@@ -199,6 +204,90 @@ img {
   flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 20px;
+}
+
+.store-download-row {
+  align-items: stretch;
+}
+
+.store-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.95rem;
+  border: 1px solid transparent;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  min-width: min(100%, 240px);
+}
+
+.store-btn:hover {
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.store-btn__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+
+.store-btn__icon img {
+  width: 32px;
+  height: 32px;
+}
+
+.store-btn__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+}
+
+.store-btn__label {
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+}
+
+.store-btn--apple {
+  background: linear-gradient(135deg, #1a1a2e, #12121f);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.store-btn--apple .store-btn__icon {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.store-btn--apple:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.store-btn--google {
+  background: linear-gradient(135deg, #0d3d2e, #0a2a20);
+  border-color: rgba(0, 255, 204, 0.28);
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(0, 255, 204, 0.12);
+}
+
+.store-btn--google .store-btn__icon {
+  background: rgba(0, 255, 204, 0.12);
+  color: #00ffcc;
+}
+
+.store-btn--google:hover {
+  border-color: rgba(0, 255, 204, 0.5);
+  box-shadow: 0 14px 36px rgba(0, 255, 204, 0.18);
 }
 
 .badge-row {

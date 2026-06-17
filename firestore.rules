@@ -18,6 +18,13 @@ service cloud.firestore {
       return isSignedIn() && groupData(groupId).driverMemberID == request.auth.uid;
     }
 
+    // Check if group subscription is active (endDate >= today)
+    function hasFullFeatures(groupId) {
+      let group = groupData(groupId);
+      return group.subscriptionEndDate != null 
+        && group.subscriptionEndDate >= request.time;
+    }
+
     function subscriptionFieldsUnchanged() {
       return (!('subscriptionStartDate' in request.resource.data)
           || request.resource.data.subscriptionStartDate == resource.data.subscriptionStartDate)
@@ -35,12 +42,19 @@ service cloud.firestore {
     }
 
     function poolModeUpdateValid() {
-      return request.resource.data.poolMode in ['monthly', 'annual']
+      return request.resource.data.poolMode in ['weekly', 'monthly', 'annual']
         && request.resource.data.poolTarget is int
         && (
-          (request.resource.data.poolMode == 'monthly' && request.resource.data.poolTarget == 99)
-          || (request.resource.data.poolMode == 'annual' && request.resource.data.poolTarget == 1000)
+          (request.resource.data.poolMode == 'weekly' && request.resource.data.poolTarget == 50)
+          || (request.resource.data.poolMode == 'monthly' && request.resource.data.poolTarget == 99)
+          || (request.resource.data.poolMode == 'annual' && request.resource.data.poolTarget == 999)
         );
+    }
+    
+    // Check if member is updating only holidayModeEndDate (for clearing)
+    function isHolidayClear() {
+      return request.resource.data.holidayModeEndDate == null
+        || !('holidayModeEndDate' in request.resource.data);
     }
 
     match /users/{userId} {
@@ -63,8 +77,12 @@ service cloud.firestore {
         allow create: if isSignedIn()
           && request.auth.uid == memberId
           && request.resource.data.userID == request.auth.uid;
+        // Holiday mode setting requires full features (clearing always allowed)
         allow update: if isSignedIn()
-          && (request.auth.uid == memberId || isGroupDriver(groupId));
+          && (request.auth.uid == memberId || isGroupDriver(groupId))
+          && (hasFullFeatures(groupId) || isHolidayClear() 
+              || !('holidayModeEndDate' in request.resource.data)
+              || request.resource.data.holidayModeEndDate == resource.data.holidayModeEndDate);
         allow delete: if isSignedIn()
           && (request.auth.uid == memberId || isGroupDriver(groupId));
       }
@@ -74,7 +92,9 @@ service cloud.firestore {
       }
 
       match /attendance/{date} {
-        allow read, write: if isSignedIn();
+        allow read: if isSignedIn();
+        // Attendance write requires full features
+        allow write: if isSignedIn() && hasFullFeatures(groupId);
       }
 
       match /tripEvents/{eventId} {
@@ -89,8 +109,10 @@ service cloud.firestore {
 
       match /morningPickups/{memberId} {
         allow read: if isSignedIn();
+        // Pickup create/update requires full features
         allow create, update: if isSignedIn()
-          && request.resource.data.memberID == memberId;
+          && request.resource.data.memberID == memberId
+          && hasFullFeatures(groupId);
         allow delete: if isSignedIn()
           && (request.auth.uid == memberId || isGroupDriver(groupId));
       }
@@ -100,7 +122,9 @@ service cloud.firestore {
       }
 
       match /tripActivity/{activityDocId} {
-        allow read, write: if isSignedIn();
+        allow read: if isSignedIn();
+        // Motion activity upload requires full features
+        allow write: if isSignedIn() && hasFullFeatures(groupId);
       }
 
       match /routeHistory/{tripId} {
@@ -124,6 +148,11 @@ service cloud.firestore {
     }
 
     match /subscriptionPaymentIndex/{conversationId} {
+      allow read, write: if false;
+    }
+    
+    // Shuttle registry - server only
+    match /config/{configId} {
       allow read, write: if false;
     }
   }

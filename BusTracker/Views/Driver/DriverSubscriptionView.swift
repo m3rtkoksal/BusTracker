@@ -4,6 +4,7 @@ struct DriverSubscriptionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(UserSession.self) private var session
     @State private var viewModel = DriverSubscriptionViewModel()
+    @State private var showContributionHistory = false
 
     private var groupID: String {
         session.profile?.primaryGroupID ?? ""
@@ -15,19 +16,32 @@ struct DriverSubscriptionView: View {
                 NeonTheme.background
                     .ignoresSafeArea()
 
-                VStack(spacing: 0) {
-                    topBar
+                if showContributionHistory {
+                    PoolContributionHistoryListView(
+                        items: viewModel.contributionHistory,
+                        onBack: { showContributionHistory = false }
+                    )
+                } else {
+                    VStack(spacing: 0) {
+                        topBar
 
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 24) {
-                            titleSection
-                            statusSection
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 24) {
+                                titleSection
+                                statusSection
 
-                            membershipDatesSection
+                                membershipDatesSection
 
-                            PoolPaymentView(groupID: groupID, viewModel: viewModel)
+                                PoolBalanceSection(poolCollected: viewModel.poolState.poolCollected)
+
+                                PoolPaymentView(
+                                    groupID: groupID,
+                                    viewModel: viewModel,
+                                    onShowAllContributions: { showContributionHistory = true }
+                                )
+                            }
+                            .padding(.bottom, 32)
                         }
-                        .padding(.bottom, 32)
                     }
                 }
             }
@@ -37,8 +51,28 @@ struct DriverSubscriptionView: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
                     .zIndex(1)
             }
+
+            if let mode = viewModel.pendingMembershipMode {
+                ZStack(alignment: .bottom) {
+                    Color.black.opacity(0.55)
+                        .ignoresSafeArea()
+                        .onTapGesture { viewModel.dismissMembershipPurchase() }
+
+                    PoolMembershipPurchaseBottomSheet(
+                        mode: mode,
+                        isPurchasing: viewModel.isPurchasingMembership,
+                        errorMessage: viewModel.membershipPurchaseError,
+                        onConfirm: { Task { await viewModel.confirmMembershipPurchase(mode: mode, groupID: groupID) } },
+                        onDismiss: { viewModel.dismissMembershipPurchase() }
+                    )
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+                .ignoresSafeArea()
+                .zIndex(2)
+            }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .animation(.easeInOut(duration: 0.25), value: viewModel.pendingMembershipMode)
         .animation(.easeInOut(duration: 0.25), value: viewModel.toast?.id)
         .task(id: groupID) {
             await viewModel.load(groupID: groupID)
@@ -160,10 +194,7 @@ struct DriverSubscriptionView: View {
     }
 
     private var statusDescription: String {
-        if viewModel.poolState.subscription.isInGracePeriod {
-            return L10n.subscriptionGraceDescription
-        }
-        if viewModel.poolState.isServiceOperational {
+        if viewModel.poolState.hasFullFeatures {
             return L10n.subscriptionActiveDescription
         }
         return L10n.subscriptionInactiveDescription

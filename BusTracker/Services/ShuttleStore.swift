@@ -1,6 +1,7 @@
 import CoreLocation
 import FirebaseAuth
 import FirebaseFirestore
+import FirebaseFunctions
 import Foundation
 
 extension Notification.Name {
@@ -33,6 +34,12 @@ enum ShuttleStoreError: LocalizedError {
 @Observable
 final class ShuttleStore {
     var members: [ShuttleMember] = []
+
+    /// Servis kodundaki yolcular + sürücü (her serviste 1 sürücü).
+    var serviceMemberCount: Int {
+        members.filter { $0.role == .passenger }.count + 1
+    }
+
     var driverLocation: DriverLocation?
     var driverRoute: [CLLocationCoordinate2D] = []
     var canonicalMorningRoute: [CLLocationCoordinate2D] = []
@@ -302,6 +309,8 @@ final class ShuttleStore {
         }
     }
 
+    private static let functions = Functions.functions(region: "europe-west1")
+
     func createGroup(name: String, driverName: String) async throws -> UserProfile {
         try await FirebaseSession.shared.ensureAuthenticated()
         guard let user = Auth.auth().currentUser else { throw ShuttleStoreError.notAuthenticated }
@@ -312,36 +321,24 @@ final class ShuttleStore {
         guard !trimmedName.isEmpty else { throw ShuttleStoreError.invalidInput(L10n.serviceNameEmpty) }
         guard !trimmedDriver.isEmpty else { throw ShuttleStoreError.invalidInput(L10n.nameEmpty) }
 
-        if try await fetchUserProfile(userID: user.uid) != nil {
-            throw ShuttleStoreError.alreadyInGroup
-        }
-
         isLoading = true
         defer { isLoading = false }
 
-        let groupID = UUID().uuidString
-        let memberID = user.uid
-        let code = Self.generateGroupCode()
-
-        let groupRef = db.collection("groups").document(groupID)
-        try await groupRef.setData([
-            "name": trimmedName,
-            "code": code,
-            "driverMemberID": memberID,
-            "createdAt": FieldValue.serverTimestamp()
+        let callable = Self.functions.httpsCallable("createDriverGroup")
+        let result = try await callable.call([
+            "serviceName": trimmedName,
+            "driverName": trimmedDriver
         ])
 
-        try await groupRef.collection("members").document(memberID).setData([
-            "userID": user.uid,
-            "name": trimmedDriver,
-            "appleUserID": appleUserID,
-            "role": MemberRole.driver.rawValue,
-            "joinedAt": FieldValue.serverTimestamp()
-        ])
+        guard let data = result.data as? [String: Any],
+              let groupID = data["groupId"] as? String,
+              let code = data["code"] as? String else {
+            throw ShuttleStoreError.invalidInput(L10n.poolFunctionNotDeployed)
+        }
 
         let profile = UserProfile(
             userID: user.uid,
-            memberID: memberID,
+            memberID: user.uid,
             name: trimmedDriver,
             appleUserID: appleUserID,
             role: .driver,
@@ -1603,15 +1600,16 @@ final class ShuttleStore {
 
     private static func userProfile(from data: [String: Any], userID: String) -> UserProfile? {
         guard
-            let memberID = data["memberID"] as? String,
             let name = data["name"] as? String,
             let roleRaw = data["role"] as? String,
             let role = MemberRole(rawValue: roleRaw)
         else { return nil }
 
+        let memberID = (data["memberID"] as? String) ?? userID
         let appleUserID = (data["appleUserID"] as? String)
+            ?? (data["googleUserID"] as? String)
             ?? (data["phoneNumber"] as? String).map { "legacy:\($0)" }
-        guard let appleUserID else { return nil }
+            ?? userID
 
         // Support both old single-group format and new multi-group format
         let groupIDs: [String]

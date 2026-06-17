@@ -6,8 +6,13 @@ import SwiftUI
 @Observable
 final class DriverSubscriptionViewModel {
     private(set) var poolState = ShuttlePoolState.empty
+    private(set) var contributionHistory: [PoolContributionHistoryItem] = []
     private(set) var isLoading = false
     private(set) var toast: PopupPresentation?
+    var selectedMembershipMode: ShuttlePoolMode = .monthly
+    var pendingMembershipMode: ShuttlePoolMode?
+    var isPurchasingMembership = false
+    var membershipPurchaseError: String?
 
     var subscription: DriverSubscriptionInfo { poolState.subscription }
 
@@ -26,8 +31,8 @@ final class DriverSubscriptionViewModel {
         if poolState.isServiceOperational {
             return endDateText
         }
-        if poolState.remainingBalance > 0 {
-            return ShuttlePoolDisplay.formatCurrency(poolState.remainingBalance)
+        if poolState.poolCollected > 0 {
+            return ShuttlePoolDisplay.formatCurrency(poolState.poolCollected)
         }
         return L10n.subscriptionInactive
     }
@@ -51,6 +56,10 @@ final class DriverSubscriptionViewModel {
         defer { isLoading = false }
         let source: FirestoreSource = preferServer ? .server : .default
         poolState = await DriverSubscriptionService.fetchPoolState(groupID: groupID, source: source)
+        contributionHistory = await ShuttlePoolService.fetchContributionHistory(groupID: groupID)
+        if pendingMembershipMode == nil {
+            selectedMembershipMode = poolState.poolMode
+        }
     }
 
     func applyContributionResult(_ result: PoolContributionResult) {
@@ -66,14 +75,39 @@ final class DriverSubscriptionViewModel {
         toast = nil
     }
 
-    func setPoolMode(_ mode: ShuttlePoolMode, groupID: String) async {
-        guard poolState.poolMode != mode else { return }
-        poolState.poolMode = mode
-        poolState.poolTarget = mode.targetAmount
+    func purchaseMembership(_ mode: ShuttlePoolMode, groupID: String) async throws -> PoolContributionResult {
+        try await ShuttlePoolService.purchaseMembership(groupID: groupID, mode: mode)
+    }
+
+    func presentMembershipPurchase(_ mode: ShuttlePoolMode) {
+        selectedMembershipMode = mode
+        pendingMembershipMode = mode
+        membershipPurchaseError = nil
+    }
+
+    func dismissMembershipPurchase() {
+        pendingMembershipMode = nil
+        membershipPurchaseError = nil
+        isPurchasingMembership = false
+    }
+
+    func confirmMembershipPurchase(mode: ShuttlePoolMode, groupID: String) async {
+        isPurchasingMembership = true
+        membershipPurchaseError = nil
+        defer { isPurchasingMembership = false }
+
         do {
-            try await DriverSubscriptionService.updatePoolMode(groupID: groupID, mode: mode)
+            let result = try await purchaseMembership(mode, groupID: groupID)
+            applyContributionResult(result)
+            poolState.poolMode = mode
+            selectedMembershipMode = mode
+            showSuccess(L10n.poolMembershipPurchaseSuccess)
+            dismissMembershipPurchase()
+            await load(groupID: groupID, preferServer: true)
+        } catch let error as PoolContributionError {
+            membershipPurchaseError = error.localizedDescription ?? L10n.poolPurchaseBackendFailed
         } catch {
-            await load(groupID: groupID)
+            membershipPurchaseError = error.localizedDescription
         }
     }
 }

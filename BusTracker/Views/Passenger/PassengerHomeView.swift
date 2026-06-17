@@ -29,6 +29,8 @@ struct PassengerHomeView: BaseView {
     @State private var motionGuidePhase: DriverMotionGuidePhase = .guide
     @State private var notificationGuidePhase: DriverNotificationGuidePhase = .guide
     @State private var showComingBlockedWithoutPickupHint = false
+    @State private var showSubscriptionGate = false
+    @State private var subscriptionViewModel = DriverSubscriptionViewModel()
 #if canImport(UIKit)
     @Environment(\.scenePhase) private var scenePhase
 #endif
@@ -71,6 +73,7 @@ struct PassengerHomeView: BaseView {
             .overlay { tripAttendanceOverlay }
             .overlay { sparseModeSuggestionOverlay }
             .overlay { holidayModePickerOverlay }
+            .overlay { subscriptionGateOverlay }
             .overlay { actionPermissionOverlay }
             .modifier(PassengerSmlerInviteModifier(
                 settingsPath: $settingsPath,
@@ -97,6 +100,7 @@ struct PassengerHomeView: BaseView {
                         savedMorningPickup: savedMorningPickup,
                         hasSavedMorningPickup: hasSavedMorningPickup,
                         currentServiceEffectiveAttendance: nearestUpcomingServiceEffectiveAttendance,
+                        capabilities: subscriptionViewModel.poolState.capabilities,
                         onSelectServiceTab: { tabBar.select(.service) },
                         onSavePickup: {
                             viewModel.requestSaveMorningPickup(
@@ -105,6 +109,7 @@ struct PassengerHomeView: BaseView {
                                 locationTracker: locationTracker
                             )
                         },
+                        showSubscriptionGate: $showSubscriptionGate,
                         mapPosition: $mapPosition,
                         onCameraRegionChange: { lastKnownMapRegion = $0 },
                         focusOnSavedPickupOrDevice: { animated in focusOnSavedPickupOrDevice(animated: animated) },
@@ -119,10 +124,13 @@ struct PassengerHomeView: BaseView {
                         holidayModeCardSubtitle: holidayModeCardSubtitle,
                         holidayModeCardDetail: holidayModeCardDetail,
                         savedMorningPickup: savedMorningPickup,
+                        capabilities: subscriptionViewModel.poolState.capabilities,
                         showComingBlockedWithoutPickupHint: $showComingBlockedWithoutPickupHint,
                         showHolidayModePicker: $showHolidayModePicker,
                         pickupWeather: $pickupWeather,
                         pickupWeatherLoading: $pickupWeatherLoading,
+                        showSubscriptionGate: $showSubscriptionGate,
+                        onGoToSubscription: { openSubscriptionPage() },
                         onRequestComingAttendance: { service in requestComingAttendance(for: service) },
                         onRequestNotComingAttendance: { service in requestNotComingAttendance(for: service) }
                     )
@@ -192,6 +200,10 @@ struct PassengerHomeView: BaseView {
                 guard memberLoaded else { return }
                 try? await Task.sleep(for: .milliseconds(350))
                 syncTripAttendanceState()
+            }
+            .task(id: resolvedGroupID) {
+                guard !resolvedGroupID.isEmpty else { return }
+                await subscriptionViewModel.load(groupID: resolvedGroupID)
             }
     }
 
@@ -583,6 +595,33 @@ struct PassengerHomeView: BaseView {
             )
             .animation(.easeInOut(duration: 0.28), value: showHolidayModePicker)
         }
+    }
+
+    @ViewBuilder
+    private var subscriptionGateOverlay: some View {
+        if showSubscriptionGate {
+            ZStack(alignment: .bottom) {
+                Color.black.opacity(0.55)
+                    .ignoresSafeArea()
+                    .onTapGesture { showSubscriptionGate = false }
+
+                SubscriptionGateSheet(
+                    onDismiss: { showSubscriptionGate = false },
+                    onGoToSubscription: {
+                        showSubscriptionGate = false
+                        openSubscriptionPage()
+                    }
+                )
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+            .ignoresSafeArea(edges: .bottom)
+            .animation(.easeInOut(duration: 0.25), value: showSubscriptionGate)
+        }
+    }
+
+    private func openSubscriptionPage() {
+        settingsPath.append("subscription")
+        tabBar.select(.settings)
     }
 
     private func saveHolidayMode() async {

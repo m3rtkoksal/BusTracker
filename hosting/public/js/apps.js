@@ -1,9 +1,18 @@
 (function () {
   const STORES = {
-    shuttle: "https://apps.apple.com/tr/app/shuttle-live/id6772752037?l=tr",
-    vibe: "https://apps.apple.com/tr/app/vibecheck-dating/id6766612780?l=tr",
-    fresh: "https://apps.apple.com/tr/app/freshstart/id6738893033?l=tr",
-    hud: "https://apps.apple.com/tr/app/hud-car-speedometer/id6753988482?l=tr",
+    shuttle: {
+      appStore: "https://apps.apple.com/tr/app/shuttle-live/id6772752037?l=tr",
+      playStore: "https://play.google.com/store/apps/details?id=com.mikatechnology.BusTracker&hl=tr",
+    },
+    vibe: {
+      appStore: "https://apps.apple.com/tr/app/vibecheck-dating/id6766612780?l=tr",
+    },
+    fresh: {
+      appStore: "https://apps.apple.com/tr/app/freshstart/id6738893033?l=tr",
+    },
+    hud: {
+      appStore: "https://apps.apple.com/tr/app/hud-car-speedometer/id6753988482?l=tr",
+    },
   };
 
   const TITLES = {
@@ -15,11 +24,24 @@
 
   const tabs = document.querySelectorAll(".app-tab");
   const panels = document.querySelectorAll(".app-panel");
-  const storeLink = document.getElementById("app-store-link");
   const storeHero = document.getElementById("app-store-hero");
+  const playStoreHero = document.getElementById("play-store-hero");
 
   function currentLang() {
     return document.documentElement.lang === "en" ? "en" : "tr";
+  }
+
+  function applyStoreLink(el, url) {
+    if (!el || !url) return;
+    el.href = url;
+    el.classList.remove("disabled");
+    el.removeAttribute("aria-disabled");
+    el.hidden = false;
+  }
+
+  function hideStoreLink(el) {
+    if (!el) return;
+    el.hidden = true;
   }
 
   function setActive(app) {
@@ -39,12 +61,17 @@
       panel.classList.toggle("active", on);
     });
 
-    const url = STORES[app];
-    [storeLink, storeHero].forEach((el) => {
-      if (!el) return;
-      el.href = url;
-      el.classList.remove("disabled");
-      el.removeAttribute("aria-disabled");
+    const store = STORES[app];
+    if (app === "shuttle") {
+      applyStoreLink(storeHero, store.appStore);
+      applyStoreLink(playStoreHero, store.playStore);
+    } else {
+      hideStoreLink(storeHero);
+      hideStoreLink(playStoreHero);
+    }
+
+    document.querySelectorAll(".app-store-cta").forEach((el) => {
+      applyStoreLink(el, store.appStore);
     });
 
     const title = TITLES[app][currentLang()] || TITLES[app].tr;

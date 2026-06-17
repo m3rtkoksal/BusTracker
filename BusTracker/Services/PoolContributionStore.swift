@@ -148,6 +148,65 @@ private extension PoolContributionError {
 enum ShuttlePoolService {
     private static let functions = Functions.functions(region: "europe-west1")
 
+    static func fetchContributionHistory(groupID: String) async -> [PoolContributionHistoryItem] {
+        guard !groupID.isEmpty else { return [] }
+
+        let callable = functions.httpsCallable("listPoolContributions")
+        callable.timeoutInterval = 30
+
+        do {
+            let result = try await callable.call(["groupId": groupID])
+            guard let payload = result.data as? [String: Any],
+                  payload["success"] as? Bool == true,
+                  let rows = payload["contributions"] as? [[String: Any]] else {
+                return []
+            }
+            return rows.compactMap { row in
+                guard let id = row["id"] as? String else { return nil }
+                let memberName = (row["memberName"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+                let amount = Self.int(from: row["amount"]) ?? 0
+                return PoolContributionHistoryItem(
+                    id: id,
+                    memberName: memberName?.isEmpty == false ? memberName! : "—",
+                    amount: amount
+                )
+            }
+        } catch {
+            return []
+        }
+    }
+
+    static func purchaseMembership(
+        groupID: String,
+        mode: ShuttlePoolMode
+    ) async throws -> PoolContributionResult {
+        let callable = functions.httpsCallable("purchasePoolMembership")
+        callable.timeoutInterval = 30
+
+        do {
+            let result = try await callable.call([
+                "groupId": groupID,
+                "poolMode": mode.rawValue,
+            ])
+            guard let payload = result.data as? [String: Any],
+                  payload["success"] as? Bool == true,
+                  let poolCollected = Self.int(from: payload["poolCollected"]),
+                  let poolTarget = Self.int(from: payload["poolTarget"]) else {
+                throw PoolContributionError.backendFailed(L10n.poolPurchaseBackendFailed)
+            }
+            let activated = payload["activated"] as? Bool ?? false
+            return PoolContributionResult(
+                poolCollected: poolCollected,
+                poolTarget: poolTarget,
+                activated: activated
+            )
+        } catch let error as PoolContributionError {
+            throw error
+        } catch {
+            throw PoolContributionError.backendFailed(Self.userFacingMessage(for: error))
+        }
+    }
+
     static func recordContribution(
         groupID: String,
         productID: String,
@@ -193,11 +252,16 @@ enum ShuttlePoolService {
         let nsError = error as NSError
         let code = nsError.userInfo["code"] as? String ?? nsError.localizedDescription
 
+        if nsError.localizedDescription == "insufficient_pool_balance" {
+            return L10n.poolInsufficientBalance
+        }
         switch code {
         case "group_not_found":
             return L10n.poolMissingGroup
         case "not_group_member":
             return L10n.poolNotGroupMember
+        case "insufficient_pool_balance":
+            return L10n.poolInsufficientBalance
         case "invalid_pool_payment_payload":
             return L10n.poolPurchaseBackendFailed
         case "auth_required":

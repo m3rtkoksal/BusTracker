@@ -6,8 +6,8 @@
     <title>Mika Technology — Uygulamalar</title>
     <meta
       name="description"
-      content="Mika Technology: Shuttle Live, VibeCheck Dating, FreshStart ve HUD Car Speedometer iOS uygulamaları."
-      data-en-description="Mika Technology: Shuttle Live, VibeCheck Dating, FreshStart, and HUD Car Speedometer for iOS."
+      content="Mika Technology: Shuttle Live (iOS & Android), VibeCheck Dating, FreshStart ve HUD Car Speedometer."
+      data-en-description="Mika Technology: Shuttle Live (iOS & Android), VibeCheck Dating, FreshStart, and HUD Car Speedometer."
     />
     <meta property="og:title" content="Mika Technology" />
     <meta
@@ -23,7 +23,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/css/site.css?v=6" />
+    <link rel="stylesheet" href="/css/site.css?v=9" />
     <link rel="icon" href="/shuttle-live-og.png" type="image/png" />
   </head>
   <body>
@@ -31,16 +31,13 @@
       <div class="container inner">
         <div class="brand">
           <strong>Mika Technology</strong>
-          <span data-i18n="brand-tagline" data-tr="iOS uygulamaları" data-en="iOS apps">iOS uygulamaları</span>
+          <span data-i18n="brand-tagline" data-tr="Mobil uygulamalar" data-en="Mobile apps">Mobil uygulamalar</span>
         </div>
         <div class="nav-actions">
           <div class="lang-toggle" role="group" aria-label="Language">
             <button type="button" data-lang="tr">TR</button>
             <button type="button" data-lang="en">EN</button>
           </div>
-          <a class="btn btn-primary" id="app-store-link" href="https://apps.apple.com/tr/app/shuttle-live/id6772752037?l=tr" target="_blank" rel="noopener noreferrer" data-i18n="cta-download"
-            data-tr="Uygulamayı indir"
-            data-en="Download the app">Uygulamayı indir</a>
         </div>
       </div>
     </header>
@@ -60,11 +57,12 @@
     <main>
       <div class="app-panel active" data-app="shuttle" id="panel-shuttle">
       <section class="hero">
-        <div class="container hero-grid">
+        <div class="container hero-grid hero-grid--single">
           <div>
             <div class="badge-row">
               <span class="badge" data-i18n="badge-live" data-tr="Canlı konum" data-en="Live location">Canlı konum</span>
               <span class="badge" data-i18n="badge-ios" data-tr="iOS" data-en="iOS">iOS</span>
+              <span class="badge" data-i18n="badge-android" data-tr="Android" data-en="Android">Android</span>
             </div>
             <h1 data-i18n-html="hero-title"
               data-tr-html="Servisiniz artık <em>Shuttle Live</em> ile görünür."
@@ -76,33 +74,22 @@
               data-en="Drivers start the shuttle and share location; passengers track on the map, report attendance, and save their pickup point.">
               Sürücüler servisi başlatır ve konumu paylaşır; yolcular haritadan takip eder, bugün gelip gelmeyeceğini bildirir ve biniş noktasını kaydeder.
             </p>
-            <div class="hero-cta">
-              <a class="btn btn-primary" id="app-store-hero" href="https://apps.apple.com/tr/app/shuttle-live/id6772752037?l=tr" target="_blank" rel="noopener noreferrer" data-i18n="cta-appstore"
-                data-tr="App Store'da indir"
-                data-en="Get on the App Store">App Store'da indir</a>
+            <div class="hero-cta store-download-row">
+              <a class="store-btn store-btn--apple" id="app-store-hero" href="https://apps.apple.com/tr/app/shuttle-live/id6772752037?l=tr" target="_blank" rel="noopener noreferrer">
+                <span class="store-btn__icon"><img src="/images/icon-app-store.svg" alt="" width="32" height="32" /></span>
+                <span class="store-btn__text">
+                  <span class="store-btn__label" data-i18n="cta-appstore" data-tr="App Store'da indir" data-en="Download on the App Store">App Store'da indir</span>
+                </span>
+              </a>
+              <a class="store-btn store-btn--google" id="play-store-hero" href="https://play.google.com/store/apps/details?id=com.mikatechnology.BusTracker&amp;hl=tr" target="_blank" rel="noopener noreferrer">
+                <span class="store-btn__icon"><img src="/images/icon-google-play.svg" alt="" width="32" height="32" /></span>
+                <span class="store-btn__text">
+                  <span class="store-btn__label" data-i18n="cta-playstore" data-tr="Play Store'da indir" data-en="Get it on Google Play">Play Store'da indir</span>
+                </span>
+              </a>
               <a class="btn btn-secondary" href="#how" data-i18n="cta-how"
                 data-tr="Nasıl çalışır?"
                 data-en="How it works">Nasıl çalışır?</a>
-            </div>
-          </div>
-          <div class="phone-mock" aria-hidden="true">
-            <div class="screen">
-              <div class="mock-title" data-i18n="mock-code-label" data-tr="Servis kodu" data-en="Shuttle code">Servis kodu</div>
-              <div class="mock-code">KAD42</div>
-              <div class="mock-stats">
-                <div class="mock-stat">
-                  <strong>12</strong>
-                  <span data-i18n="mock-coming" data-tr="Gelecek" data-en="Coming">Gelecek</span>
-                </div>
-                <div class="mock-stat">
-                  <strong>3</strong>
-                  <span data-i18n="mock-not" data-tr="Gelmeyecek" data-en="Not coming">Gelmeyecek</span>
-                </div>
-                <div class="mock-stat">
-                  <strong>2</strong>
-                  <span data-i18n="mock-unknown" data-tr="Belirtmedi" data-en="No response">Belirtmedi</span>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -167,9 +154,9 @@
               <div>
                 <h3 data-i18n="s1-title" data-tr="Uygulamayı indirin" data-en="Download the app">Uygulamayı indirin</h3>
                 <p data-i18n="s1-body"
-                  data-tr="Shuttle Live'ı App Store'dan ücretsiz indirin."
-                  data-en="Download Shuttle Live free from the App Store.">
-                  Shuttle Live'ı App Store'dan ücretsiz indirin.
+                  data-tr="Shuttle Live'ı App Store veya Play Store'dan ücretsiz indirin."
+                  data-en="Download Shuttle Live free from the App Store or Google Play.">
+                  Shuttle Live'ı App Store veya Play Store'dan ücretsiz indirin.
                 </p>
               </div>
             </div>
@@ -178,9 +165,9 @@
               <div>
                 <h3 data-i18n="s2-title" data-tr="Rolünüzü seçin" data-en="Choose your role">Rolünüzü seçin</h3>
                 <p data-i18n="s2-body"
-                  data-tr="Sürücü servis oluşturur; yolcu servis koduyla katılır. Apple ile giriş."
-                  data-en="Drivers create a shuttle; passengers join with a code. Sign in with Apple.">
-                  Sürücü servis oluşturur; yolcu servis koduyla katılır. Apple ile giriş.
+                  data-tr="Sürücü servis oluşturur; yolcu servis koduyla katılır. Apple veya Google ile giriş."
+                  data-en="Drivers create a shuttle; passengers join with a code. Sign in with Apple or Google.">
+                  Sürücü servis oluşturur; yolcu servis koduyla katılır. Apple veya Google ile giriş.
                 </p>
               </div>
             </div>
@@ -551,6 +538,6 @@
       document.getElementById("year").textContent = new Date().getFullYear();
     </script>
     <script src="/js/site.js?v=5"></script>
-    <script src="/js/apps.js?v=5"></script>
+    <script src="/js/apps.js?v=7"></script>
   </body>
 </html>

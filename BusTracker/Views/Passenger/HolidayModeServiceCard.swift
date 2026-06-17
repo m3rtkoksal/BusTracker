@@ -9,11 +9,46 @@ struct HolidayModeServiceCard: View {
     let isActive: Bool
     let subtitle: String
     let detailLine: String
+    var isLocked: Bool = false
+    var onTap: (() -> Void)?
     @Binding var showPicker: Bool
+
+    init(
+        isActive: Bool,
+        subtitle: String,
+        detailLine: String,
+        showPicker: Binding<Bool>
+    ) {
+        self.isActive = isActive
+        self.subtitle = subtitle
+        self.detailLine = detailLine
+        self.isLocked = false
+        self.onTap = nil
+        self._showPicker = showPicker
+    }
+
+    init(
+        isActive: Bool,
+        subtitle: String,
+        detailLine: String,
+        isLocked: Bool,
+        onTap: @escaping () -> Void
+    ) {
+        self.isActive = isActive
+        self.subtitle = subtitle
+        self.detailLine = detailLine
+        self.isLocked = isLocked
+        self.onTap = onTap
+        self._showPicker = .constant(false)
+    }
 
     var body: some View {
         Button {
-            showPicker = true
+            if let onTap {
+                onTap()
+            } else {
+                showPicker = true
+            }
         } label: {
             HStack(alignment: .top, spacing: 14) {
                 ZStack {
@@ -56,13 +91,21 @@ struct HolidayModeServiceCard: View {
 
                 Spacer(minLength: 0)
 
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(HolidayModeCardStyle.accent.opacity(0.85))
-                    .padding(.top, 4)
+                if isLocked {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(NeonTheme.onSurfaceVariant)
+                        .padding(.top, 4)
+                } else {
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(HolidayModeCardStyle.accent.opacity(0.85))
+                        .padding(.top, 4)
+                }
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .opacity(isLocked ? 0.5 : 1.0)
             .background {
                 ZStack {
                     NeonTheme.surfaceContainer
