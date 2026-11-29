@@ -24,6 +24,14 @@
       const value = el.getAttribute(`data-${lang}-placeholder`);
       if (value != null) el.setAttribute("placeholder", value);
     });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      const value = el.getAttribute(`data-${lang}-aria`);
+      if (value != null) el.setAttribute("aria-label", value);
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+      const value = el.getAttribute(`data-${lang}-title`);
+      if (value != null) el.setAttribute("title", value);
+    });
     document.querySelectorAll(".lang-toggle button").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.lang === lang);
     });

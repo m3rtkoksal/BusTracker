@@ -13,6 +13,9 @@
     hud: {
       appStore: "https://apps.apple.com/tr/app/hud-car-speedometer/id6753988482?l=tr",
     },
+    goruldu: {
+      appStore: "https://apps.apple.com/tr/app/id6839817495",
+    },
   };
 
   const TITLES = {
@@ -20,6 +23,7 @@
     vibe: { tr: "VibeCheck Dating — Mika Technology", en: "VibeCheck Dating — Mika Technology" },
     fresh: { tr: "FreshStart — Mika Technology", en: "FreshStart — Mika Technology" },
     hud: { tr: "HUD Car Speedometer — Mika Technology", en: "HUD Car Speedometer — Mika Technology" },
+    goruldu: { tr: "Görüldü — Mika Technology", en: "Görüldü — Mika Technology" },
   };
 
   const tabs = document.querySelectorAll(".app-tab");
@@ -73,6 +77,11 @@
     document.querySelectorAll(".app-store-cta").forEach((el) => {
       applyStoreLink(el, store.appStore);
     });
+
+    const privacyLink = document.querySelector('[data-i18n="footer-privacy"]');
+    const supportLink = document.querySelector('[data-i18n="footer-support"]');
+    if (privacyLink) privacyLink.setAttribute("href", app === "goruldu" ? "/goruldu-privacy.html" : "/privacy.html");
+    if (supportLink) supportLink.setAttribute("href", app === "goruldu" ? "/goruldu-support.html" : "/support.html");
 
     const title = TITLES[app][currentLang()] || TITLES[app].tr;
     document.title = title;

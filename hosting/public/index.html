@@ -6,8 +6,8 @@
     <title>Mika Technology — Uygulamalar</title>
     <meta
       name="description"
-      content="Mika Technology: Shuttle Live (iOS & Android), VibeCheck Dating, FreshStart ve HUD Car Speedometer."
-      data-en-description="Mika Technology: Shuttle Live (iOS & Android), VibeCheck Dating, FreshStart, and HUD Car Speedometer."
+      content="Mika Technology: Görüldü, Shuttle Live, VibeCheck Dating, FreshStart ve HUD Car Speedometer."
+      data-en-description="Mika Technology: Görüldü, Shuttle Live, VibeCheck Dating, FreshStart, and HUD Car Speedometer."
     />
     <meta property="og:title" content="Mika Technology" />
     <meta
@@ -20,10 +20,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Instrument+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/css/site.css?v=9" />
+    <link rel="stylesheet" href="/css/site.css?v=13" />
     <link rel="icon" href="/shuttle-live-og.png" type="image/png" />
   </head>
   <body>
@@ -50,6 +50,7 @@
           <button type="button" class="app-tab" role="tab" aria-selected="false" aria-controls="panel-vibe" data-app="vibe">VibeCheck Dating</button>
           <button type="button" class="app-tab" role="tab" aria-selected="false" aria-controls="panel-fresh" data-app="fresh">FreshStart</button>
           <button type="button" class="app-tab" role="tab" aria-selected="false" aria-controls="panel-hud" data-app="hud">HUD</button>
+          <button type="button" class="app-tab" role="tab" aria-selected="false" aria-controls="panel-goruldu" data-app="goruldu">Görüldü</button>
         </div>
       </div>
     </div>
@@ -57,7 +58,7 @@
     <main>
       <div class="app-panel active" data-app="shuttle" id="panel-shuttle">
       <section class="hero">
-        <div class="container hero-grid hero-grid--single">
+        <div class="container hero-grid">
           <div>
             <div class="badge-row">
               <span class="badge" data-i18n="badge-live" data-tr="Canlı konum" data-en="Live location">Canlı konum</span>
@@ -91,6 +92,20 @@
                 data-tr="Nasıl çalışır?"
                 data-en="How it works">Nasıl çalışır?</a>
             </div>
+          </div>
+          <div class="video-frame video-frame--promo">
+            <iframe
+              class="app-video app-video--embed"
+              src="https://www.youtube.com/embed/h4MZ-lzRgBs?rel=0&modestbranding=1&autoplay=1&mute=1&loop=1&playlist=h4MZ-lzRgBs&playsinline=1"
+              title="Shuttle Live tanıtım videosu"
+              data-i18n-title="video-promo-label"
+              data-tr-title="Shuttle Live tanıtım videosu"
+              data-en-title="Shuttle Live promotional video"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
+            <span class="video-badge" data-i18n="video-promo-badge" data-tr="Tanıtım" data-en="Promo">Tanıtım</span>
           </div>
         </div>
       </section>
@@ -148,6 +163,32 @@
           <h2 class="section-heading" data-i18n="how-heading"
             data-tr="Üç adımda kullanıma hazır"
             data-en="Ready in three steps">Üç adımda kullanıma hazır</h2>
+          <div class="video-showcase">
+            <div class="video-frame video-frame--demo video-frame--short">
+              <iframe
+                class="app-video app-video--embed"
+                src="https://www.youtube.com/embed/gjwIOFJiRig?rel=0&modestbranding=1"
+                title="Shuttle Live canlı kullanım demosu"
+                data-i18n-title="video-demo-label"
+                data-tr-title="Shuttle Live canlı kullanım demosu — iOS ve Android"
+                data-en-title="Shuttle Live live usage demo — iOS and Android"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+                loading="lazy"
+              ></iframe>
+            </div>
+            <p class="video-caption" data-i18n="video-demo-caption"
+              data-tr="Gerçek kullanım — sürücü ve yolcu ekranları, iOS ve Android."
+              data-en="Real usage — driver and passenger screens on iOS and Android.">
+              Gerçek kullanım — sürücü ve yolcu ekranları, iOS ve Android.
+            </p>
+            <p class="video-caption video-caption--link">
+              <a href="https://www.youtube.com/shorts/gjwIOFJiRig" target="_blank" rel="noopener noreferrer"
+                data-i18n="video-demo-youtube"
+                data-tr="YouTube'da izle →"
+                data-en="Watch on YouTube →">YouTube'da izle →</a>
+            </p>
+          </div>
           <div class="steps">
             <div class="step">
               <div class="step-num">1</div>
@@ -521,6 +562,60 @@
           </div>
         </section>
       </div>
+
+      <div class="app-panel" data-app="goruldu" id="panel-goruldu" hidden>
+        <section class="g-hero">
+          <div class="container g-hero-grid">
+            <div>
+              <p class="g-kicker" data-i18n="g-kicker" data-tr="WhatsApp dışa aktar" data-en="WhatsApp export">WhatsApp dışa aktar</p>
+              <h1 data-i18n-html="g-title" data-tr-html="Sohbetinin<br>karnesi." data-en-html="Your chat's<br>report card.">Sohbetinin<br>karnesi.</h1>
+              <p class="g-lead" data-i18n="g-lead" data-tr="Kim yazdı, kim görüldü bıraktı, kim gece uyumadı. Hesap telefonda biter." data-en="Who wrote, who left you on read, who was up at night. The count stays on the phone.">Kim yazdı, kim görüldü bıraktı, kim gece uyumadı. Hesap telefonda biter.</p>
+              <p class="g-status" data-i18n="g-status" data-tr="App Store incelemesinde." data-en="In App Store review.">App Store incelemesinde.</p>
+            </div>
+            <img class="g-shot" src="/images/goruldu-cover.jpg" alt="Görüldü kapak kartı" width="360" height="782" />
+          </div>
+        </section>
+        <section class="g-board">
+          <div class="container g-board-grid">
+            <article class="g-card g-card--lime">
+              <p data-i18n="g-c1k" data-tr="Sıra" data-en="Rank">Sıra</p>
+              <h2 data-i18n="g-c1" data-tr="Grubun sesi" data-en="Voice of the group">Grubun sesi</h2>
+            </article>
+            <article class="g-card g-card--pink">
+              <p data-i18n="g-c2k" data-tr="Ödül" data-en="Award">Ödül</p>
+              <h2 data-i18n="g-c2" data-tr="Görüldü kralı" data-en="Seen king">Görüldü kralı</h2>
+            </article>
+            <article class="g-card g-card--violet">
+              <p data-i18n="g-c3k" data-tr="Ücretli" data-en="Paid">Ücretli</p>
+              <h2 data-i18n="g-c3" data-tr="Senin rolün" data-en="Your role">Senin rolün</h2>
+            </article>
+            <article class="g-card g-card--ink">
+              <p data-i18n="g-c4k" data-tr="Gizlilik" data-en="Privacy">Gizlilik</p>
+              <h2 data-i18n="g-c4" data-tr="Sohbet telefonda" data-en="Chat stays put">Sohbet telefonda</h2>
+            </article>
+          </div>
+        </section>
+        <section class="g-how">
+          <div class="container">
+            <h2 data-i18n="g-how" data-tr="Üç adım" data-en="Three steps">Üç adım</h2>
+            <ol class="g-steps">
+              <li>
+                <strong data-i18n="g-s1" data-tr="Sohbeti dışa aktar" data-en="Export the chat">Sohbeti dışa aktar</strong>
+                <span data-i18n="g-s1b" data-tr="WhatsApp'ta sohbeti dışa aktar, dosyayı Görüldü'ye ver." data-en="Export the chat in WhatsApp and hand the file to Görüldü.">WhatsApp'ta sohbeti dışa aktar, dosyayı Görüldü'ye ver.</span>
+              </li>
+              <li>
+                <strong data-i18n="g-s2" data-tr="Karne çıksın" data-en="Get the card">Karne çıksın</strong>
+                <span data-i18n="g-s2b" data-tr="Kapak, sıra, üç ödül ve bir dalga cümlesi telefonda hesaplanır." data-en="Cover, rank, three awards, and one roast line are calculated on the phone.">Kapak, sıra, üç ödül ve bir dalga cümlesi telefonda hesaplanır.</span>
+              </li>
+              <li>
+                <strong data-i18n="g-s3" data-tr="Devamı abonelikte" data-en="The rest is the subscription">Devamı abonelikte</strong>
+                <span data-i18n="g-s3b" data-tr="Rolün, grup havası, kadro, en hızlı cevap, anlar ve alıntılar." data-en="Your role, the group vibe, the roster, the fastest reply, moments, and quotes.">Rolün, grup havası, kadro, en hızlı cevap, anlar ve alıntılar.</span>
+              </li>
+            </ol>
+            <p class="g-fine" data-i18n="g-fine" data-tr="Sohbet dosyan telefonunda kalır. Yapay zeka kartları için yalnızca sen izin verdikten sonra küçük bir özet gönderilir." data-en="Your chat file stays on your phone. For the AI cards, a small summary is sent only after you allow it.">Sohbet dosyan telefonunda kalır. Yapay zeka kartları için yalnızca sen izin verdikten sonra küçük bir özet gönderilir.</p>
+          </div>
+        </section>
+      </div>
     </main>
 
     <footer class="site-footer">
@@ -537,7 +632,7 @@
     <script>
       document.getElementById("year").textContent = new Date().getFullYear();
     </script>
-    <script src="/js/site.js?v=5"></script>
-    <script src="/js/apps.js?v=7"></script>
+    <script src="/js/site.js?v=8"></script>
+    <script src="/js/apps.js?v=8"></script>
   </body>
 </html>

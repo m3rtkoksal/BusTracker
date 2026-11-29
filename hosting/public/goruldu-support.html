@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Destek — Görüldü</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/site.css?v=13" />
+  </head>
+  <body class="goruldu-page">
+    <header class="site-header">
+      <div class="container inner">
+        <a href="/#goruldu" class="brand" style="text-decoration: none; color: inherit">
+          <strong>Mika Technology</strong>
+          <span>Görüldü</span>
+        </a>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" data-lang="tr">TR</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+    <main class="legal container">
+      <h1 data-i18n="title" data-tr="Destek" data-en="Support">Destek</h1>
+      <p data-i18n="updated" data-tr="Son güncelleme: Kasım 2026" data-en="Last updated: November 2026">Son güncelleme: Kasım 2026</p>
+      <h2 data-i18n="h1" data-tr="Yaz" data-en="Write">Yaz</h2>
+      <p data-i18n="p1" data-tr="hello@mika.technology" data-en="hello@mika.technology">hello@mika.technology</p>
+      <h2 data-i18n="h2" data-tr="Denemek" data-en="Try it">Denemek</h2>
+      <p data-i18n="p2" data-tr="Hesap yok. İlk ekranda Örnek karneyi gör ile hazır sohbetin karnesi açılır." data-en="No account. On the first screen, See the sample report opens a built-in chat.">Hesap yok. İlk ekranda Örnek karneyi gör ile hazır sohbetin karnesi açılır.</p>
+      <h2 data-i18n="h3" data-tr="Kendi sohbetin" data-en="Your own chat">Kendi sohbetin</h2>
+      <p data-i18n="p3" data-tr="WhatsApp'ta sohbeti dışa aktar, dosyayı Görüldü ile aç." data-en="Export the chat in WhatsApp and open the file with Görüldü.">WhatsApp'ta sohbeti dışa aktar, dosyayı Görüldü ile aç.</p>
+      <h2 data-i18n="h4" data-tr="Abonelik" data-en="Subscription">Abonelik</h2>
+      <p data-i18n="p4" data-tr="Haftalık ve yıllık plan Apple hesabından çekilir. İptal: Ayarlar, Apple Kimliği, Abonelikler." data-en="Weekly and yearly plans are billed by your Apple account. Cancel in Settings, Apple ID, Subscriptions.">Haftalık ve yıllık plan Apple hesabından çekilir. İptal: Ayarlar, Apple Kimliği, Abonelikler.</p>
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <p>© <span id="year"></span> Mika Technology</p>
+        <nav class="footer-links">
+          <a href="/#goruldu" data-i18n="back" data-tr="Görüldü" data-en="Görüldü">Görüldü</a>
+          <a href="/goruldu-privacy.html" data-i18n="privacy" data-tr="Gizlilik" data-en="Privacy">Gizlilik</a>
+          <a href="/goruldu-support.html" data-i18n="support" data-tr="Destek" data-en="Support">Destek</a>
+          <a href="mailto:hello@mika.technology">hello@mika.technology</a>
+        </nav>
+      </div>
+    </footer>
+    <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+    <script src="/js/site.js?v=8"></script>
+  </body>
+</html>

@@ -316,6 +316,84 @@ img {
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
 }
 
+.video-frame {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid rgba(90, 80, 104, 0.45);
+  border-radius: 24px;
+  padding: 12px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.video-frame--promo {
+  aspect-ratio: 9 / 16;
+  max-width: 320px;
+  margin-inline: auto;
+}
+
+.video-frame--demo {
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+.video-frame--short {
+  aspect-ratio: 9 / 16;
+}
+
+.app-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  object-fit: cover;
+  background: #000;
+  border: 0;
+}
+
+.app-video--embed {
+  object-fit: unset;
+}
+
+.video-frame--demo .app-video:not(.app-video--embed) {
+  object-fit: contain;
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+
+.video-badge {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 6px;
+  color: #fff;
+  background: rgba(255, 45, 120, 0.85);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.video-showcase {
+  margin-bottom: 40px;
+}
+
+.video-caption {
+  margin: 14px auto 0;
+  max-width: 720px;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.video-caption--link {
+  margin-top: 8px;
+  font-size: 0.88rem;
+}
+
 .phone-mock .screen {
   border-radius: 16px;
   background: linear-gradient(180deg, #141422, #0a0a12);
@@ -587,7 +665,7 @@ section {
 @media (min-width: 861px) {
   .app-tabs {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     overflow-x: visible;
   }
 }
@@ -781,7 +859,8 @@ body[data-app="hud"] .hero::before {
     grid-template-columns: 1fr;
   }
 
-  .phone-mock {
+  .phone-mock,
+  .video-frame--promo {
     order: -1;
   }
 
@@ -828,5 +907,234 @@ body[data-app="hud"] .hero::before {
 
   .hero {
     padding-top: 40px;
+  }
+}
+
+
+/* Görüldü: paper, ink, lime. The other apps keep their own theme. */
+body[data-app="goruldu"],
+body.goruldu-page {
+  --bg: #f6f2ea;
+  --surface: #f6f2ea;
+  --surface-high: #fffdf8;
+  --text: #0b0b0f;
+  --text-muted: #3c3c44;
+  --primary: #0b0b0f;
+  --secondary: #0b0b0f;
+  --accent: #0b0b0f;
+  --outline: #0b0b0f;
+  background: #f6f2ea;
+  color: #0b0b0f;
+  font-family: "Instrument Sans", system-ui, sans-serif;
+}
+
+body[data-app="goruldu"] .site-header,
+body.goruldu-page .site-header {
+  background: #f6f2ea;
+  backdrop-filter: none;
+  border-bottom: 1px solid rgba(11, 11, 15, 0.12);
+}
+
+body[data-app="goruldu"] .app-tabs-wrap {
+  background: #f6f2ea;
+  box-shadow: none;
+  border-bottom: 1px solid rgba(11, 11, 15, 0.12);
+}
+
+body[data-app="goruldu"] .brand span,
+body[data-app="goruldu"] .app-tabs-label,
+body[data-app="goruldu"] .site-footer,
+body.goruldu-page .brand span,
+body.goruldu-page .legal p,
+body.goruldu-page .legal li {
+  color: #3c3c44;
+}
+
+body[data-app="goruldu"] .app-tab {
+  background: transparent;
+  color: #0b0b0f;
+  border: 2px solid transparent;
+  box-shadow: none;
+}
+
+body[data-app="goruldu"] .app-tab.active {
+  background: #c8f751;
+  color: #0b0b0f;
+  border-color: #0b0b0f;
+  box-shadow: none;
+}
+
+body[data-app="goruldu"] a,
+body.goruldu-page a {
+  color: #0b0b0f;
+}
+
+body[data-app="goruldu"] .lang-toggle,
+body.goruldu-page .lang-toggle {
+  border-color: #0b0b0f;
+}
+
+body[data-app="goruldu"] .lang-toggle button,
+body.goruldu-page .lang-toggle button {
+  color: #0b0b0f;
+}
+
+body[data-app="goruldu"] .lang-toggle button.active,
+body.goruldu-page .lang-toggle button.active {
+  background: #0b0b0f;
+  color: #f6f2ea;
+}
+
+body[data-app="goruldu"] .site-footer,
+body.goruldu-page .site-footer {
+  border-top-color: rgba(11, 11, 15, 0.12);
+}
+
+.g-hero {
+  padding: 48px 0 12px;
+}
+
+.g-hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 36px;
+  align-items: end;
+}
+
+.g-kicker {
+  margin: 0 0 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
+.g-hero h1 {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+  font-size: clamp(3.4rem, 8vw, 6.6rem);
+  margin: 0 0 18px;
+  color: #0b0b0f;
+}
+
+.g-lead {
+  font-size: 1.2rem;
+  max-width: 28ch;
+  margin: 0 0 18px;
+  line-height: 1.35;
+  color: #0b0b0f;
+}
+
+.g-status {
+  display: inline-block;
+  margin: 0;
+  background: #0b0b0f;
+  color: #c8f751;
+  font-weight: 700;
+  padding: 10px 14px;
+}
+
+.g-shot {
+  width: min(100%, 360px);
+  height: auto;
+  justify-self: end;
+  border: 2px solid #0b0b0f;
+  background: #c8f751;
+}
+
+.g-board {
+  padding: 28px 0 12px;
+}
+
+.g-board-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.g-card {
+  min-height: 190px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #0b0b0f;
+}
+
+.g-card p {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+
+.g-card h2 {
+  margin: 28px 0 0;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  line-height: 0.95;
+}
+
+.g-card--lime { background: #c8f751; }
+.g-card--pink { background: #ff4d8d; }
+.g-card--violet { background: #7b3ff2; color: #f6f2ea; }
+.g-card--ink { background: #0b0b0f; color: #f6f2ea; }
+
+.g-how {
+  padding: 28px 0 72px;
+}
+
+.g-how h2 {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 0 0 8px;
+  color: #0b0b0f;
+}
+
+.g-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+}
+
+.g-steps li {
+  display: grid;
+  gap: 4px;
+  padding: 16px 0;
+  border-top: 2px solid #0b0b0f;
+}
+
+.g-steps strong {
+  font-size: 1.15rem;
+}
+
+.g-fine {
+  max-width: 46ch;
+  margin: 0;
+  color: #3c3c44;
+}
+
+body.goruldu-page .legal h1,
+body.goruldu-page .legal h2 {
+  font-family: "Bricolage Grotesque", sans-serif;
+  letter-spacing: -0.04em;
+  color: #0b0b0f;
+}
+
+@media (max-width: 800px) {
+  .g-hero-grid,
+  .g-board-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .g-shot {
+    justify-self: start;
   }
 }
