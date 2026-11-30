@@ -46,17 +46,17 @@
       <div class="container">
         <p class="app-tabs-label" data-i18n="tabs-label" data-tr="Uygulama seçin" data-en="Choose an app">Uygulama seçin</p>
         <div class="app-tabs" role="tablist" aria-label="Uygulamalar">
-          <button type="button" class="app-tab active" role="tab" aria-selected="true" aria-controls="panel-shuttle" data-app="shuttle">Shuttle Live</button>
+          <button type="button" class="app-tab active" role="tab" aria-selected="true" aria-controls="panel-goruldu" data-app="goruldu">Görüldü</button>
+          <button type="button" class="app-tab" role="tab" aria-selected="false" aria-controls="panel-shuttle" data-app="shuttle">Shuttle Live</button>
           <button type="button" class="app-tab" role="tab" aria-selected="false" aria-controls="panel-vibe" data-app="vibe">VibeCheck Dating</button>
           <button type="button" class="app-tab" role="tab" aria-selected="false" aria-controls="panel-fresh" data-app="fresh">FreshStart</button>
           <button type="button" class="app-tab" role="tab" aria-selected="false" aria-controls="panel-hud" data-app="hud">HUD</button>
-          <button type="button" class="app-tab" role="tab" aria-selected="false" aria-controls="panel-goruldu" data-app="goruldu">Görüldü</button>
         </div>
       </div>
     </div>
 
     <main>
-      <div class="app-panel active" data-app="shuttle" id="panel-shuttle">
+      <div class="app-panel" data-app="shuttle" id="panel-shuttle" hidden>
       <section class="hero">
         <div class="container hero-grid">
           <div>
@@ -563,7 +563,7 @@
         </section>
       </div>
 
-      <div class="app-panel" data-app="goruldu" id="panel-goruldu" hidden>
+      <div class="app-panel active" data-app="goruldu" id="panel-goruldu">
         <section class="g-hero">
           <div class="container g-hero-grid">
             <div>
