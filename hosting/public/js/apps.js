@@ -26,6 +26,8 @@
     goruldu: { tr: "Görüldü — Mika Technology", en: "Görüldü — Mika Technology" },
   };
 
+  const DEFAULT_APP = "goruldu";
+
   const tabs = document.querySelectorAll(".app-tab");
   const panels = document.querySelectorAll(".app-panel");
   const storeHero = document.getElementById("app-store-hero");
@@ -49,7 +51,7 @@
   }
 
   function setActive(app) {
-    if (!STORES[app]) app = "shuttle";
+    if (!STORES[app]) app = DEFAULT_APP;
 
     document.body.dataset.app = app;
 
@@ -87,7 +89,7 @@
     document.title = title;
 
     if (history.replaceState) {
-      const hash = app === "shuttle" ? "" : `#${app}`;
+      const hash = app === DEFAULT_APP ? "" : `#${app}`;
       history.replaceState(null, "", `${location.pathname}${hash}`);
     }
 
@@ -101,13 +103,13 @@
     tab.addEventListener("click", () => setActive(tab.dataset.app));
   });
 
-  document.body.dataset.app = "shuttle";
+  document.body.dataset.app = DEFAULT_APP;
 
   const hash = (location.hash || "").replace("#", "");
-  setActive(STORES[hash] ? hash : "shuttle");
+  setActive(STORES[hash] ? hash : DEFAULT_APP);
 
   document.addEventListener("langchange", () => {
-    const app = document.body.dataset.app || "shuttle";
+    const app = document.body.dataset.app || DEFAULT_APP;
     const title = TITLES[app][currentLang()] || TITLES[app].tr;
     document.title = title;
   });
